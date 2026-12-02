@@ -8,7 +8,7 @@ public class PacificAtlanticWaterFlow_417 {
     public static void main(String[] args) {
         int[][] test = { { 1, 2, 2, 3, 5 }, { 3, 2, 3, 4, 4 }, { 2, 4, 5, 3, 1 }, { 6, 7, 1, 4, 5 },
                 { 5, 1, 1, 2, 4 } };
-        pacificAtlantic(test);
+        pacificAtlantic2(test);
     }
 
     // Brute force
@@ -64,9 +64,22 @@ public class PacificAtlanticWaterFlow_417 {
     }
 
     // Smart version create an 2D array record each node
-    public List<List<Integer>> pacificAtlantic_2(int[][] heights) {
+    public static List<List<Integer>> pacificAtlantic2(int[][] heights) {
         boolean[][] pacific = new boolean[heights.length][heights[0].length];
         boolean[][] atlantic = new boolean[heights.length][heights[0].length];
+
+        for (int i = 0; i < heights.length; i++) {
+            helper2(heights, pacific, i, 0, Integer.MIN_VALUE, "");
+        }
+        for (int i = 0; i < heights[0].length; i++) {
+            helper2(heights, pacific, 0, i, Integer.MIN_VALUE, "");
+        }
+        for (int i = 0; i < heights.length; i++) {
+            helper2(heights, atlantic, i, heights[0].length - 1, Integer.MIN_VALUE, "");
+        }
+        for (int i = 0; i < heights[0].length; i++) {
+            helper2(heights, atlantic, heights.length - 1, i, Integer.MIN_VALUE, "");
+        }
 
         List<List<Integer>> result = new ArrayList<List<Integer>>();
         for (int i = 0; i < pacific.length; i++) {
@@ -80,5 +93,25 @@ public class PacificAtlanticWaterFlow_417 {
             }
         }
         return result;
+    }
+
+    public static void helper2(int[][] heights, boolean[][] arr, int row, int col, int prev, String visited) {
+        if (row >= 0 && row <= heights.length - 1 && col >= 0 && col <= heights[0].length - 1) {
+            if (arr[row][col] == true) {
+                return;
+            }
+            if (visited.contains("(" + row + "," + col + ")")) {
+                return;
+            }
+            if (heights[row][col] >= prev) {
+                visited += "(" + row + "," + col + ")";
+                arr[row][col] = true;
+                prev = heights[row][col];
+                helper2(heights, arr, row, col + 1, prev, visited);
+                helper2(heights, arr, row, col - 1, prev, visited);
+                helper2(heights, arr, row + 1, col, prev, visited);
+                helper2(heights, arr, row - 1, col, prev, visited);
+            }
+        }
     }
 }
